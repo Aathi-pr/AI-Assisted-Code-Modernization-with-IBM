@@ -9,7 +9,9 @@ import fleet_utils
 
 
 def car_wear(car):
-    last = car["last_service_km"]                 # crashes if a car has no reading
+    last = car.get("last_service_km")             # None when reading is absent
+    if last is None:
+        return 0                                  # no reading → contribute 0 to average
     return wear_percent(car["odometer"] - last, SERVICE_INTERVAL_KM)
 
 
@@ -18,9 +20,9 @@ def fleet_summary(fleet):
     due = 0
     for car in fleet:
         total = total + car_wear(car)
-        if needs_service(car) == True:
+        if needs_service(car):
             due = due + 1
-    average = total // len(fleet)                 # whole-number division loses the average
+    average = total / len(fleet)                  # float division preserves the decimal
     return {"count": len(fleet), "due": due, "average_wear": average}
 
 
